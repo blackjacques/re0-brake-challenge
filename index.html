@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RE0 Train Emergency Brake Panel</title>
+  <style>
+    :root {
+      --metal-base: #5b6061;
+      --metal-dark: #2c3031;
+      --metal-light: #7c8284;
+      --rust-red: #6e221b;
+      --rust-dark: #3b110d;
+      --led-red: #ff2a2a;
+      --led-green: #2aff55;
+      --led-blue: #4da6ff;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at center, #1b1e1f 0%, #090a0a 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: "Courier New", Courier, monospace;
+      color: #ccc;
+      padding: 20px;
+    }
+
+    /* Green Countdown Timer above panel */
+    .game-timer {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 2.2rem;
+      font-weight: bold;
+      color: #39ff14;
+      text-shadow: 0 0 8px rgba(57, 255, 20, 0.8), 2px 2px 0 #000;
+      margin-bottom: 8px;
+      letter-spacing: 2px;
+      transition: color 0.2s, text-shadow 0.2s;
+    }
+
+    .game-timer.critical {
+      color: #ff2a2a;
+      text-shadow: 0 0 12px rgba(255, 42, 42, 0.95), 2px 2px 0 #000;
+    }
+
+    /* Main Metallic Housing */
+    .panel-chassis {
+      width: 100%;
+      max-width: 720px;
+      background:
+        radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.06) 0%, transparent 50%),
+        radial-gradient(circle at 80% 70%, rgba(0, 0, 0, 0.3) 0%, transparent 60%),
+        linear-gradient(145deg, #64696a 0%, #484d4e 50%, #373b3c 100%);
+      border: 4px solid #222526;
+      border-radius: 6px;
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.9),
+        inset 0 2px 3px rgba(255, 255, 255, 0.2),
+        inset 0 -4px 8px rgba(0, 0, 0, 0.6);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Ominous Game Over Overlay */
+    .game-over-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(12, 2, 2, 0.92);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .game-over-overlay.active {
+      display: flex;
+      animation: ominousPulse 1.4s ease-in-out infinite alternate;
+    }
+
+    .game-over-title {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 4.2rem;
+      font-weight: bold;
+      line-height: 1;
+      color: #ff1e1e;
+      letter-spacing: 6px;
+      text-shadow:
+        0 0 16px rgba(255, 30, 30, 0.95),
+        0 0 36px rgba(180, 0, 0, 0.8),
+        3px 3px 0 #180000;
+      margin-bottom: 10px;
+    }
+
+    .game-over-sub {
+      font-size: 1rem;
+      color: #ff9494;
+      letter-spacing: 2px;
+      margin-bottom: 22px;
+      text-transform: uppercase;
+    }
+
+    .retry-btn {
+      background: linear-gradient(180deg, #7c1c14 0%, #470c07 100%);
+      color: #ffd6d6;
+      border: 2px solid #ff3b3b;
+      padding: 10px 20px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 1rem;
+      font-weight: bold;
+      letter-spacing: 1.5px;
+      cursor: pointer;
+      border-radius: 3px;
+      box-shadow: 0 0 16px rgba(255, 30, 30, 0.45);
+      transition: transform 0.1s, background 0.15s;
+    }
+
+    .retry-btn:hover {
+      background: linear-gradient(180deg, #9e241a 0%, #5e100a 100%);
+      transform: translateY(-1px);
+    }
+
+    @keyframes ominousPulse {
+      from {
+        box-shadow: inset 0 0 40px rgba(160, 0, 0, 0.45);
+      }
+      to {
+        box-shadow: inset 0 0 90px rgba(255, 20, 20, 0.8);
+      }
+    }
+
+    /* Top Red Industrial Header Bar */
+    .top-trim {
+      height: 44px;
+      background: linear-gradient(180deg, #7c2820 0%, #521813 100%);
+      border-bottom: 4px solid #231210;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      padding-right: 40px;
+      position: relative;
+      box-shadow: inset 0 2px 4px rgba(255, 100, 100, 0.2);
+    }
+
+    .vent-slits {
+      display: flex;
+      gap: 10px;
+      transform: skewX(-28deg);
+    }
+
+    .vent-slits span {
+      width: 8px;
+      height: 26px;
+      background: #1c0806;
+      border-right: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: inset 2px 2px 4px #000;
+    }
+
+    /* Corner Screws */
+    .screw {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #8a9092, #2d3031);
+      border: 1px solid #1a1c1c;
+      box-shadow: 1px 2px 3px rgba(0, 0, 0, 0.7);
+      position: absolute;
+      z-index: 5;
+    }
+
+    .screw::after {
+      content: "";
+      position: absolute;
+      top: 7px;
+      left: 2px;
+      width: 10px;
+      height: 2px;
+      background: #1a1c1c;
+      transform: rotate(35deg);
+    }
+
+    .screw.tl { top: 52px; left: 12px; }
+    .screw.tr { top: 52px; right: 12px; }
+    .screw.bl { bottom: 12px; left: 12px; }
+    .screw.br { bottom: 12px; right: 12px; }
+
+    /* Inner Panel Body */
+    .panel-body {
+      padding: 20px 36px 28px 36px;
+    }
+
+    /* Upper Status Bar Row */
+    .status-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 18px;
+      align-items: end;
+    }
+
+    .status-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .plate-label {
+      font-size: 0.65rem;
+      letter-spacing: 2px;
+      color: #222;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 1px 8px;
+      border: 1px solid rgba(0, 0, 0, 0.4);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      font-weight: bold;
+    }
+
+    /* Blue Glowing Light */
+    .light-blue {
+      width: 100%;
+      height: 30px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, #b8dcff 0%, #3b95ff 50%, #1c64d1 100%);
+      border: 3px solid #2b3033;
+      box-shadow:
+        0 0 18px rgba(77, 166, 255, 0.85),
+        inset 0 0 8px #fff;
+    }
+
+    /* Red/Amber Warning Light */
+    .light-red {
+      width: 100%;
+      height: 30px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, #5e271e 0%, #3d1610 100%);
+      border: 3px solid #2b3033;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.8);
+      transition: all 0.2s ease;
+    }
+
+    .light-red.error {
+      background: linear-gradient(180deg, #ff8a8a 0%, #ff1e1e 50%, #a30000 100%);
+      box-shadow: 0 0 20px rgba(255, 30, 30, 0.9), inset 0 0 8px #fff;
+    }
+
+    .light-red.success {
+      background: linear-gradient(180deg, #9effa8 0%, #1eff43 50%, #00991a 100%);
+      box-shadow: 0 0 20px rgba(30, 255, 67, 0.9), inset 0 0 8px #fff;
+    }
+
+    .metal-badge {
+      width: 100%;
+      height: 22px;
+      background: linear-gradient(180deg, #525758, #3d4142);
+      border: 2px solid #272a2b;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.15);
+    }
+
+    /* Recessed Control Frame */
+    .control-bay {
+      border: 3px solid #272a2b;
+      background: rgba(0, 0, 0, 0.15);
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 1.65fr 1fr 22px;
+      gap: 14px;
+      box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.6);
+    }
+
+    /* Left Column: Display + LED Strip + 10 Digit Slots */
+    .left-console {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .display-unit {
+      display: grid;
+      grid-template-columns: 82px 1fr;
+      gap: 10px;
+      background: #333738;
+      padding: 6px;
+      border: 2px solid #1e2021;
+    }
+
+    /* Speaker Grille */
+    .speaker {
+      background: #2b2e2f;
+      border: 2px solid #1b1d1e;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-evenly;
+      padding: 6px;
+    }
+
+    .speaker span {
+      height: 4px;
+      background: #111;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    /* Dot Matrix LED Screen */
+    .led-screen {
+      background: #140505;
+      border: 3px solid #1a1c1d;
+      box-shadow: inset 0 0 15px #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      height: 76px;
+      overflow: hidden;
+    }
+
+    .led-text {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 3.6rem;
+      font-weight: bold;
+      color: var(--led-red);
+      text-shadow: 0 0 10px rgba(255, 42, 42, 0.85), 0 0 20px rgba(255, 0, 0, 0.4);
+      letter-spacing: 3px;
+      z-index: 2;
+      background-image: radial-gradient(rgba(0, 0, 0, 0.55) 1px, transparent 0);
+      background-size: 4px 4px;
+    }
+
+    /* Cracked Glass Overlay (for Front Console Mode) */
+    .crack-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s;
+      z-index: 3;
+    }
+
+    .crack-overlay.visible {
+      opacity: 1;
+    }
+
+    /* 10-Digit Slot Strip & 10 Lights Strip */
+    .progress-module {
+      background: linear-gradient(180deg, #565b5c, #414546);
+      border: 2px solid #232627;
+      padding: 8px 10px;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.15);
+    }
+
+    .slots-row {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+
+    .digit-slot {
+      height: 26px;
+      background: #120707;
+      border: 1px solid #26292a;
+      box-shadow: inset 0 2px 4px #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: #ff4747;
+      text-shadow: 0 0 6px rgba(255, 50, 50, 0.8);
+    }
+
+    .leds-row {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 5px;
+      justify-items: center;
+    }
+
+    .step-led {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #5c2a22, #26100c);
+      border: 2px solid #1d2021;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.9);
+      transition: all 0.15s ease;
+    }
+
+    .step-led.active {
+      background: radial-gradient(circle at 35% 35%, #ffb3b3, #ff2424 60%, #990000);
+      box-shadow: 0 0 10px #ff2a2a, 0 0 18px rgba(255, 42, 42, 0.7);
+    }
+
+    .step-led.solved {
+      background: radial-gradient(circle at 35% 35%, #b3ffc2, #24ff4c 60%, #008a19);
+      box-shadow: 0 0 10px #2aff55;
+    }
+
+    /* Keypad 1-9 */
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: #2b2e2f;
+      padding: 8px;
+      border: 2px solid #1b1d1e;
+    }
+
+    .key-btn {
+      background: linear-gradient(145deg, #6b7072, #4a4e50);
+      border: 2px solid #222526;
+      border-radius: 3px;
+      box-shadow:
+        0 4px 0 #1c1e1f,
+        inset 0 1px 1px rgba(255, 255, 255, 0.25);
+      color: #8f2d24;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 1.5rem;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.2);
+      transition: transform 0.06s, box-shadow 0.06s, color 0.1s;
+    }
+
+    .key-btn:hover {
+      background: linear-gradient(145deg, #757b7d, #525759);
+    }
+
+    .key-btn:active,
+    .key-btn.pressed {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #1c1e1f, inset 0 2px 5px rgba(0, 0, 0, 0.6);
+      color: #ff3b3b;
+      text-shadow: 0 0 8px rgba(255, 59, 59, 0.9);
+    }
+
+    /* Magnetic Card Vertical Slot */
+    .card-slot {
+      background: #111314;
+      border: 2px solid #3c4042;
+      border-radius: 2px;
+      box-shadow: inset 0 0 8px #000;
+    }
+
+    /* External Helper Controls below the RE0 Panel */
+    .controls-bar {
+      margin-top: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .ctrl-btn {
+      background: #272b2c;
+      color: #d0d5d6;
+      border: 1px solid #4c5254;
+      padding: 8px 14px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.9rem;
+      cursor: pointer;
+      border-radius: 3px;
+      transition: background 0.15s;
+    }
+
+    .ctrl-btn:hover {
+      background: #383e40;
+    }
+
+    .status-msg {
+      margin-top: 12px;
+      font-size: 1rem;
+      min-height: 1.4em;
+      text-align: center;
+      letter-spacing: 1px;
+    }
+    
+    /* Promo Banner */
+    .rg-promo-banner {
+      max-width: 560px;
+      margin: 40px auto 20px;
+      padding: 14px 18px;
+      background: linear-gradient(180deg, #1a1f26 0%, #111419 100%);
+      border: 1px solid #303946;
+      border-left: 4px solid #e63946;
+      border-radius: 6px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #d8dee9;
+    }
+    
+    .rg-promo-text {
+      flex: 1 1 280px;
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+    
+    .rg-promo-eyebrow {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #ff6b6b;
+      margin-bottom: 3px;
+    }
+    
+    .rg-promo-text strong {
+      color: #ffffff;
+    }
+    
+    .rg-promo-btn {
+      display: inline-block;
+      padding: 9px 15px;
+      background: #2563eb;
+      color: #ffffff !important;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 5px;
+      white-space: nowrap;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+    
+    .rg-promo-btn:hover {
+      background: #1d4ed8;
+      transform: translateY(-1px);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="game-timer" id="timer">01'27"63</div>
+
+  <div class="panel-chassis">
+    <div class="game-over-overlay" id="gameOverOverlay" role="alert" aria-live="assertive">
+      <div class="game-over-title">GAME OVER</div>
+      <div class="game-over-sub">BRAKE FAILURE IMMINENT — TRAIN DERAILMENT UNAVOIDABLE</div>
+      <button class="retry-btn" type="button" onclick="restartChallenge()">RETRY BRAKE SEQUENCE</button>
+    </div>
+
+    <div class="top-trim">
+      <div class="vent-slits">
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+    </div>
+
+    <div class="screw tl"></div>
+    <div class="screw tr"></div>
+    <div class="screw bl"></div>
+    <div class="screw br"></div>
+
+    <div class="panel-body">
+      <div class="status-row">
+        <div class="status-block">
+          <div class="plate-label">UNLOCKED</div>
+          <div class="light-blue" id="unlockLight"></div>
+        </div>
+        <div class="status-block">
+          <div class="plate-label">BRAKE LOCK</div>
+          <div class="light-red" id="statusLight"></div>
+        </div>
+        <div class="status-block">
+          <div class="plate-label">CARD AUTH</div>
+          <div class="metal-badge"></div>
+        </div>
+      </div>
+
+      <div class="control-bay">
+        <div class="left-console">
+          <div class="display-unit">
+            <div class="speaker">
+              <span></span>
+              <span></span>
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+            <div class="led-screen">
+              <div class="led-text" id="mainDisplay">00/81</div>
+              <svg class="crack-overlay" id="crackSvg" viewBox="0 0 300 80" preserveAspectRatio="none">
+                <polyline points="20,5 75,38 140,22 210,56 285,15" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" />
+                <polyline points="75,38 112,74 168,45" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="1.2" />
+                <polyline points="210,56 245,76" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1.1" />
+              </svg>
+            </div>
+          </div>
+
+          <div class="progress-module">
+            <div class="slots-row" id="slotsRow"></div>
+            <div class="leds-row" id="ledsRow"></div>
+          </div>
+        </div>
+
+        <div class="keypad" id="keypad"></div>
+
+        <div class="card-slot" title="Magnetic Card Slot"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls-bar">
+    <button class="ctrl-btn" id="resetBtn" type="button" onclick="resetPanel()">RESET INPUT</button>
+    <button class="ctrl-btn" id="targetBtn" type="button" onclick="newTarget()">NEW TARGET NUMBER</button>
+    <button class="ctrl-btn" id="modeBtn" type="button" onclick="toggleMode()">MODE: REAR PANEL (SHOW SUM)</button>
+  </div>
+
+  <div class="status-msg" id="statusMsg">ENTER 10 DIGITS EQUALING TARGET SUM</div>
+
+  <div class="rg-promo-banner">
+    <div class="rg-promo-text">
+      <span class="rg-promo-eyebrow">Built by Rob Gravelle Software</span>
+      Making podcasts, gaming videos, or voiceovers? Prep &amp; normalize audio in bulk with
+      <strong>Batch Video-to-Podcast Audio Prep</strong> (Windows &amp; macOS).
+    </div>
+    <a
+      class="rg-promo-btn"
+      href="https://payhip.com/RobGravelleSoftware"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      View Software &rarr;
+    </a>
+  </div>
+
+  <script>
+    const targets = [81, 45, 54, 62, 73, 38, 67, 50, 76, 49, 68];
+    const INITIAL_CENTISECONDS = 90 * 100;
+
+    let targetNumber = 81;
+    let currentEntries = [];
+    let hideRunningTotal = false;
+    let isLocked = false;
+    let isGameOver = false;
+    let totalCentiseconds = INITIAL_CENTISECONDS;
+
+    const slotsRow = document.getElementById("slotsRow");
+    const ledsRow = document.getElementById("ledsRow");
+    const keypad = document.getElementById("keypad");
+    const mainDisplay = document.getElementById("mainDisplay");
+    const statusLight = document.getElementById("statusLight");
+    const statusMsg = document.getElementById("statusMsg");
+    const crackSvg = document.getElementById("crackSvg");
+    const modeBtn = document.getElementById("modeBtn");
+    const timerEl = document.getElementById("timer");
+    const gameOverOverlay = document.getElementById("gameOverOverlay");
+
+    function initIndicators() {
+      slotsRow.innerHTML = "";
+      ledsRow.innerHTML = "";
+      for (let i = 0; i < 10; i++) {
+        const slot = document.createElement("div");
+        slot.className = "digit-slot";
+        slot.id = `slot-${i}`;
+        slotsRow.appendChild(slot);
+
+        const led = document.createElement("div");
+        led.className = "step-led";
+        led.id = `led-${i}`;
+        ledsRow.appendChild(led);
+      }
+    }
+
+    function initKeypad() {
+      keypad.innerHTML = "";
+      for (let num = 1; num <= 9; num++) {
+        const btn = document.createElement("button");
+        btn.className = "key-btn";
+        btn.type = "button";
+        btn.textContent = num;
+        btn.dataset.num = num;
+        btn.addEventListener("click", () => handlePress(num));
+        keypad.appendChild(btn);
+      }
+    }
+
+    function updateDisplay() {
+      const sum = currentEntries.reduce((a, b) => a + b, 0);
+      const formattedSum = String(sum).padStart(2, "0");
+      const formattedTarget = String(targetNumber).padStart(2, "0");
+
+      if (hideRunningTotal && !isLocked && !isGameOver) {
+        mainDisplay.textContent = `/${formattedTarget}`;
+      } else {
+        mainDisplay.textContent = `${formattedSum}/${formattedTarget}`;
+      }
+
+      for (let i = 0; i < 10; i++) {
+        const slot = document.getElementById(`slot-${i}`);
+        const led = document.getElementById(`led-${i}`);
+        if (i < currentEntries.length) {
+          slot.textContent = currentEntries[i];
+          led.classList.add("active");
+        } else {
+          slot.textContent = "";
+          led.classList.remove("active", "solved");
+        }
+      }
+    }
+
+    function handlePress(num) {
+      if (isLocked || isGameOver || currentEntries.length >= 10) return;
+      currentEntries.push(num);
+      updateDisplay();
+
+      if (currentEntries.length === 10) {
+        const total = currentEntries.reduce((a, b) => a + b, 0);
+        isLocked = true;
+        updateDisplay();
+
+        if (total === targetNumber) {
+          statusLight.className = "light-red success";
+          statusMsg.style.color = "#39ff14";
+          statusMsg.textContent = `BRAKE ENGAGED! (${total}/${targetNumber})`;
+          document.querySelectorAll(".step-led").forEach((l) => l.classList.add("solved"));
+        } else {
+          statusLight.className = "light-red error";
+          statusMsg.style.color = "#ff3b3b";
+          statusMsg.textContent = `INCORRECT CODE (${total}/${targetNumber}) — RESETTING...`;
+          setTimeout(() => {
+            if (!isGameOver) {
+              resetPanel();
+            }
+          }, 1600);
+        }
+      }
+    }
+
+    function resetPanel() {
+      currentEntries = [];
+      isLocked = false;
+      isGameOver = false;
+      gameOverOverlay.classList.remove("active");
+      statusLight.className = "light-red";
+      statusMsg.style.color = "#ccc";
+      statusMsg.textContent = "ENTER 10 DIGITS EQUALING TARGET SUM";
+      updateDisplay();
+    }
+
+    function restartChallenge() {
+      totalCentiseconds = INITIAL_CENTISECONDS;
+      renderTimer();
+      resetPanel();
+    }
+
+    function newTarget() {
+      const others = targets.filter((t) => t !== targetNumber);
+      targetNumber = others[Math.floor(Math.random() * others.length)];
+      resetPanel();
+    }
+
+    function toggleMode() {
+      hideRunningTotal = !hideRunningTotal;
+      if (hideRunningTotal) {
+        crackSvg.classList.add("visible");
+        modeBtn.textContent = "MODE: FRONT CAB (HIDDEN SUM)";
+      } else {
+        crackSvg.classList.remove("visible");
+        modeBtn.textContent = "MODE: REAR PANEL (SHOW SUM)";
+      }
+      updateDisplay();
+    }
+
+    function triggerGameOver() {
+      if (isGameOver) return;
+      isGameOver = true;
+      isLocked = true;
+      totalCentiseconds = 0;
+      renderTimer();
+      statusLight.className = "light-red error";
+      statusMsg.style.color = "#ff2a2a";
+      statusMsg.textContent = "GAME OVER — TIME EXPIRED BEFORE BRAKE ENGAGED";
+      gameOverOverlay.classList.add("active");
+    }
+
+    function renderTimer() {
+      const mins = String(Math.floor(totalCentiseconds / 6000)).padStart(2, "0");
+      const secs = String(Math.floor((totalCentiseconds % 6000) / 100)).padStart(2, "0");
+      const cs = String(totalCentiseconds % 100).padStart(2, "0");
+      timerEl.textContent = `${mins}'${secs}"${cs}`;
+      timerEl.classList.toggle("critical", totalCentiseconds <= 1000);
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (isGameOver) return;
+      if (e.key >= "1" && e.key <= "9") {
+        const btn = document.querySelector(`.key-btn[data-num="${e.key}"]`);
+        if (btn) {
+          btn.classList.add("pressed");
+          setTimeout(() => btn.classList.remove("pressed"), 100);
+        }
+        handlePress(Number(e.key));
+      }
+    });
+
+    renderTimer();
+    setInterval(() => {
+      if (isGameOver || (isLocked && statusLight.classList.contains("success"))) return;
+      if (totalCentiseconds > 1) {
+        totalCentiseconds -= 1;
+        renderTimer();
+      } else {
+        triggerGameOver();
+      }
+    }, 10);
+
+    initIndicators();
+    initKeypad();
+    updateDisplay();
+  </script>
+</body>
+</html>
