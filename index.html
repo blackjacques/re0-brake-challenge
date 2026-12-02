@@ -41,7 +41,7 @@
       font-weight: bold;
       color: #39ff14;
       text-shadow: 0 0 8px rgba(57, 255, 20, 0.8), 2px 2px 0 #000;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
       letter-spacing: 2px;
       transition: color 0.2s, text-shadow 0.2s;
     }
@@ -485,8 +485,10 @@
     }
 
     .status-msg {
-      margin-top: 12px;
-      font-size: 1rem;
+      font-size: 1.25rem;
+      font-weight: bold; 
+      margin-top: 2px;
+      margin-bottom: 14px
       min-height: 1.4em;
       text-align: center;
       letter-spacing: 1px;
@@ -554,10 +556,12 @@
 
   <div class="game-timer" id="timer">01'27"63</div>
 
+  <div class="status-msg" id="statusMsg">ENTER 10 DIGITS EQUALING TARGET SUM</div>
+  
   <div class="panel-chassis">
     <div class="game-over-overlay" id="gameOverOverlay" role="alert" aria-live="assertive">
       <div class="game-over-title">GAME OVER</div>
-      <div class="game-over-sub">BRAKE FAILURE IMMINENT — TRAIN DERAILMENT UNAVOIDABLE</div>
+      <div class="game-over-sub">BRAKE FAILURE IMMINENT â€” TRAIN DERAILMENT UNAVOIDABLE</div>
       <button class="retry-btn" type="button" onclick="restartChallenge()">RETRY BRAKE SEQUENCE</button>
     </div>
 
@@ -630,7 +634,6 @@
     <button class="ctrl-btn" id="modeBtn" type="button" onclick="toggleMode()">MODE: REAR PANEL (SHOW SUM)</button>
   </div>
 
-  <div class="status-msg" id="statusMsg">ENTER 10 DIGITS EQUALING TARGET SUM</div>
 
   <div class="rg-promo-banner">
     <div class="rg-promo-text">
@@ -741,7 +744,7 @@
         } else {
           statusLight.className = "light-red error";
           statusMsg.style.color = "#ff3b3b";
-          statusMsg.textContent = `INCORRECT CODE (${total}/${targetNumber}) — RESETTING...`;
+          statusMsg.textContent = `INCORRECT CODE (${total}/${targetNumber}) â€” RESETTING...`;
           setTimeout(() => {
             if (!isGameOver) {
               resetPanel();
@@ -794,7 +797,7 @@
       renderTimer();
       statusLight.className = "light-red error";
       statusMsg.style.color = "#ff2a2a";
-      statusMsg.textContent = "GAME OVER — TIME EXPIRED BEFORE BRAKE ENGAGED";
+      statusMsg.textContent = "GAME OVER â€” TIME EXPIRED BEFORE BRAKE ENGAGED";
       gameOverOverlay.classList.add("active");
     }
 
