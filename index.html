@@ -69,7 +69,69 @@
       overflow: hidden;
     }
 
-    /* Ominous Game Over Overlay */
+    /* Transparent Start Overlay over Panel */
+    .start-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(10, 12, 13, 0.42);
+      backdrop-filter: blur(1px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 15;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .start-overlay.active {
+      display: flex;
+    }
+
+    .start-btn {
+      background: linear-gradient(180deg, rgba(28, 78, 138, 0.92) 0%, rgba(14, 42, 78, 0.95) 100%);
+      color: #e6f3ff;
+      border: 2px solid #66b3ff;
+      padding: 16px 28px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 1.35rem;
+      font-weight: bold;
+      letter-spacing: 2px;
+      cursor: pointer;
+      border-radius: 4px;
+      box-shadow:
+        0 0 24px rgba(77, 166, 255, 0.65),
+        0 8px 20px rgba(0, 0, 0, 0.85);
+      transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .start-btn:hover {
+      background: linear-gradient(180deg, rgba(38, 102, 179, 0.96) 0%, rgba(18, 55, 102, 0.98) 100%);
+      box-shadow:
+        0 0 32px rgba(77, 166, 255, 0.9),
+        0 10px 24px rgba(0, 0, 0, 0.9);
+      transform: translateY(-2px);
+    }
+
+    .start-btn:active {
+      transform: translateY(1px);
+    }
+
+    /* UNLOCKED Light Off/Standby State */
+    .light-blue.off {
+      background: linear-gradient(180deg, #273645 0%, #17212b 100%);
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.85);
+    }
+
+    /* Disabled state for keypad & bottom buttons */
+    .key-btn:disabled,
+    .ctrl-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+    
+    /* Ominous Game Over & Congratulations Overlay */
     .game-over-overlay {
       position: absolute;
       inset: 0;
@@ -130,12 +192,55 @@
       transform: translateY(-1px);
     }
 
+    /* Green Win Variant */
+    .game-over-overlay.win {
+      background: rgba(2, 14, 5, 0.92);
+    }
+
+    .game-over-overlay.win.active {
+      animation: winPulse 1.4s ease-in-out infinite alternate;
+    }
+
+    .game-over-overlay.win .game-over-title {
+      font-size: 3.4rem;
+      letter-spacing: 4px;
+      color: #39ff14;
+      text-shadow:
+        0 0 16px rgba(57, 255, 20, 0.95),
+        0 0 36px rgba(0, 170, 30, 0.8),
+        3px 3px 0 #041d08;
+    }
+
+    .game-over-overlay.win .game-over-sub {
+      color: #a6ffaf;
+    }
+
+    .game-over-overlay.win .retry-btn {
+      background: linear-gradient(180deg, #166524 0%, #0b3813 100%);
+      color: #dcffe0;
+      border: 2px solid #39ff14;
+      box-shadow: 0 0 16px rgba(57, 255, 20, 0.45);
+    }
+
+    .game-over-overlay.win .retry-btn:hover {
+      background: linear-gradient(180deg, #1d822f 0%, #0f4d1a 100%);
+    }
+
     @keyframes ominousPulse {
       from {
         box-shadow: inset 0 0 40px rgba(160, 0, 0, 0.45);
       }
       to {
         box-shadow: inset 0 0 90px rgba(255, 20, 20, 0.8);
+      }
+    }
+
+    @keyframes winPulse {
+      from {
+        box-shadow: inset 0 0 40px rgba(0, 150, 25, 0.45);
+      }
+      to {
+        box-shadow: inset 0 0 90px rgba(57, 255, 20, 0.75);
       }
     }
 
@@ -554,15 +659,18 @@
 </head>
 <body>
 
-  <div class="game-timer" id="timer">01'27"63</div>
+  <div class="game-timer" id="timer">01'30"00</div>
 
   <div class="status-msg" id="statusMsg">ENTER 10 DIGITS EQUALING TARGET SUM</div>
   
   <div class="panel-chassis">
+    <div class="start-overlay active" id="startOverlay">
+      <button class="start-btn" id="startBtn" type="button" onclick="startGame()">START BRAKE SEQUENCE</button>
+    </div>
     <div class="game-over-overlay" id="gameOverOverlay" role="alert" aria-live="assertive">
-      <div class="game-over-title">GAME OVER</div>
-      <div class="game-over-sub">BRAKE FAILURE IMMINENT â€” TRAIN DERAILMENT UNAVOIDABLE</div>
-      <button class="retry-btn" type="button" onclick="restartChallenge()">RETRY BRAKE SEQUENCE</button>
+      <div class="game-over-title" id="overlayTitle">GAME OVER</div>
+      <div class="game-over-sub" id="overlaySub">BRAKE FAILURE IMMINENT \u2014 TRAIN DERAILMENT UNAVOIDABLE</div>
+      <button class="retry-btn" id="overlayBtn" type="button" onclick="restartChallenge()">RETRY BRAKE SEQUENCE</button>
     </div>
 
     <div class="top-trim">
@@ -658,10 +766,13 @@
     let targetNumber = 81;
     let currentEntries = [];
     let hideRunningTotal = false;
-    let isLocked = false;
     let isGameOver = false;
+    let isWin = false;
     let totalCentiseconds = INITIAL_CENTISECONDS;
-
+    let winTimeoutId = null;
+    let isLocked = false;
+    let isStarted = false;
+    
     const slotsRow = document.getElementById("slotsRow");
     const ledsRow = document.getElementById("ledsRow");
     const keypad = document.getElementById("keypad");
@@ -672,7 +783,12 @@
     const modeBtn = document.getElementById("modeBtn");
     const timerEl = document.getElementById("timer");
     const gameOverOverlay = document.getElementById("gameOverOverlay");
-
+    const overlayTitle = document.getElementById("overlayTitle");
+    const overlaySub = document.getElementById("overlaySub");
+    const overlayBtn = document.getElementById("overlayBtn");
+    const unlockLight = document.getElementById("unlockLight");
+    const startOverlay = document.getElementById("startOverlay");
+    
     function initIndicators() {
       slotsRow.innerHTML = "";
       ledsRow.innerHTML = "";
@@ -702,12 +818,23 @@
       }
     }
 
+    function setControlsDisabled(disabled) {
+      document.querySelectorAll(".key-btn, .ctrl-btn").forEach((el) => {
+        el.disabled = disabled;
+      });
+    }
+
     function updateDisplay() {
       const sum = currentEntries.reduce((a, b) => a + b, 0);
       const formattedSum = String(sum).padStart(2, "0");
       const formattedTarget = String(targetNumber).padStart(2, "0");
 
-      if (hideRunningTotal && !isLocked && !isGameOver) {
+      unlockLight.classList.toggle("off", !isStarted);
+      setControlsDisabled(!isStarted || isLocked || isGameOver || isWin);
+
+      if (!isStarted) {
+        mainDisplay.textContent = "--/--";
+      } else if (hideRunningTotal && !isLocked && !isGameOver) {
         mainDisplay.textContent = `/${formattedTarget}`;
       } else {
         mainDisplay.textContent = `${formattedSum}/${formattedTarget}`;
@@ -726,6 +853,32 @@
       }
     }
 
+    function startGame() {
+      if (isStarted) return;
+      isStarted = true;
+      startOverlay.classList.remove("active");
+      statusMsg.style.color = "#ccc";
+      statusMsg.textContent = "ENTER 10 DIGITS EQUALING TARGET SUM";
+      updateDisplay();
+    }
+
+    function pickNewTarget() {
+      const others = targets.filter((t) => t !== targetNumber);
+      if (others.length > 0) {
+        targetNumber = others[Math.floor(Math.random() * others.length)];
+      }
+    }
+
+    function showWinOverlay() {
+      if (isGameOver) return;
+      isWin = true;
+      overlayTitle.textContent = "CONGRATULATIONS";
+      overlaySub.textContent = "EMERGENCY BRAKE ENGAGED \u2014 TRAIN SECURED";
+      overlayBtn.textContent = "PLAY AGAIN";
+      gameOverOverlay.className = "game-over-overlay win active";
+      updateDisplay();
+    }
+
     function handlePress(num) {
       if (isLocked || isGameOver || currentEntries.length >= 10) return;
       currentEntries.push(num);
@@ -741,12 +894,14 @@
           statusMsg.style.color = "#39ff14";
           statusMsg.textContent = `BRAKE ENGAGED! (${total}/${targetNumber})`;
           document.querySelectorAll(".step-led").forEach((l) => l.classList.add("solved"));
+          clearTimeout(winTimeoutId);
+          winTimeoutId = setTimeout(showWinOverlay, 2000);
         } else {
           statusLight.className = "light-red error";
           statusMsg.style.color = "#ff3b3b";
-          statusMsg.textContent = `INCORRECT CODE (${total}/${targetNumber}) â€” RESETTING...`;
+          statusMsg.textContent = `INCORRECT CODE (${total}/${targetNumber}) — RESETTING...`;
           setTimeout(() => {
-            if (!isGameOver) {
+            if (!isGameOver && !isWin) {
               resetPanel();
             }
           }, 1600);
@@ -754,30 +909,47 @@
       }
     }
 
-    function resetPanel() {
+    function resetPanel(resetTimer = false) {
+      if (isGameOver || isWin) return;
+      clearTimeout(winTimeoutId);
+      winTimeoutId = null;
       currentEntries = [];
       isLocked = false;
       isGameOver = false;
-      gameOverOverlay.classList.remove("active");
+      isWin = false;
+      if (resetTimer) {
+        totalCentiseconds = INITIAL_CENTISECONDS;
+        renderTimer();
+      }
+      gameOverOverlay.className = "game-over-overlay";
       statusLight.className = "light-red";
       statusMsg.style.color = "#ccc";
-      statusMsg.textContent = "ENTER 10 DIGITS EQUALING TARGET SUM";
+      statusMsg.textContent = isStarted
+        ? "ENTER 10 DIGITS EQUALING TARGET SUM"
+        : "PRESS START BRAKE SEQUENCE TO BEGIN";
       updateDisplay();
     }
 
     function restartChallenge() {
+      const wasWin = isWin;
+      isGameOver = false;
+      isWin = false;
       totalCentiseconds = INITIAL_CENTISECONDS;
       renderTimer();
+      if (wasWin) {
+        pickNewTarget();
+      }
       resetPanel();
     }
 
     function newTarget() {
-      const others = targets.filter((t) => t !== targetNumber);
-      targetNumber = others[Math.floor(Math.random() * others.length)];
+      if (isGameOver || isWin) return;
+      pickNewTarget();
       resetPanel();
     }
 
     function toggleMode() {
+      if (isGameOver || isWin) return;
       hideRunningTotal = !hideRunningTotal;
       if (hideRunningTotal) {
         crackSvg.classList.add("visible");
@@ -790,15 +962,21 @@
     }
 
     function triggerGameOver() {
-      if (isGameOver) return;
+      if (isGameOver || isWin) return;
+      clearTimeout(winTimeoutId);
+      winTimeoutId = null;
       isGameOver = true;
       isLocked = true;
       totalCentiseconds = 0;
       renderTimer();
       statusLight.className = "light-red error";
       statusMsg.style.color = "#ff2a2a";
-      statusMsg.textContent = "GAME OVER â€” TIME EXPIRED BEFORE BRAKE ENGAGED";
-      gameOverOverlay.classList.add("active");
+      statusMsg.textContent = "GAME OVER \u2014 TIME EXPIRED BEFORE BRAKE ENGAGED";
+      overlayTitle.textContent = "GAME OVER";
+      overlaySub.textContent = "BRAKE FAILURE IMMINENT \u2014 TRAIN DERAILMENT UNAVOIDABLE";
+      overlayBtn.textContent = "RETRY BRAKE SEQUENCE";
+      gameOverOverlay.className = "game-over-overlay active";
+      updateDisplay();
     }
 
     function renderTimer() {
@@ -810,7 +988,8 @@
     }
 
     document.addEventListener("keydown", (e) => {
-      if (isGameOver) return;
+      if (!isStarted || isGameOver || isWin) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key >= "1" && e.key <= "9") {
         const btn = document.querySelector(`.key-btn[data-num="${e.key}"]`);
         if (btn) {
@@ -823,7 +1002,7 @@
 
     renderTimer();
     setInterval(() => {
-      if (isGameOver || (isLocked && statusLight.classList.contains("success"))) return;
+      if (!isStarted || isGameOver || isWin || (isLocked && statusLight.classList.contains("success"))) return;
       if (totalCentiseconds > 1) {
         totalCentiseconds -= 1;
         renderTimer();
