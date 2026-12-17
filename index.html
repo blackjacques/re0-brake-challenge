@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>RE0 Train Emergency Brake Panel</title>
+  <title>RE0 Emergency Brake Puzzle</title>
   <style>
     :root {
       --metal-base: #5b6061;
@@ -34,6 +34,19 @@
       padding: 20px;
     }
 
+    /* Main Heading */
+    .game-title {
+      margin: 0 0 14px 0;
+      font-size: clamp(1.5rem, 3vw, 2.25rem);
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-align: center;
+      line-height: 1.15;
+      color: #aeb8b2;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+    }
+    
     /* Green Countdown Timer above panel */
     .game-timer {
       font-family: "Courier New", Courier, monospace;
@@ -291,13 +304,28 @@
       width: 10px;
       height: 2px;
       background: #1a1c1c;
-      transform: rotate(35deg);
     }
 
-    .screw.tl { top: 52px; left: 12px; }
-    .screw.tr { top: 52px; right: 12px; }
-    .screw.bl { bottom: 12px; left: 12px; }
-    .screw.br { bottom: 12px; right: 12px; }
+    .screw.tl { 
+      top: 52px; 
+      left: 12px; 
+      transform: rotate(35deg);
+    }
+    .screw.tr { 
+       top: 52px; 
+       right: 12px;
+       transform: rotate(12deg);
+     }
+    .screw.bl { 
+      bottom: 12px; 
+      left: 12px; 
+      transform: rotate(90deg);
+    }
+    .screw.br { 
+      bottom: 12px; 
+      right: 12px; 
+      transform: rotate(-30deg);
+    }
 
     /* Inner Panel Body */
     .panel-body {
@@ -653,17 +681,304 @@
     
     .rg-promo-btn:hover {
       background: #1d4ed8;
-      transform: translateY(-1px);
+      /* box-shadow:
+        0 0 12px rgba(77, 166, 255, 0.9),
+        0 10px 14px rgba(0, 0, 0, 0.9); */
+        transform: translateY(-1px);
     }
+    
+    .help-btn {
+      position: absolute;
+      top: 5px;
+      left: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(18, 10, 10, 0.82);
+      border: 1px solid rgba(255, 190, 175, 0.4);
+      color: #f0d8d0;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      line-height: 1;
+      padding: 7px 12px 5px;
+      border-radius: 3px;
+      cursor: pointer;
+      z-index: 25;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .help-btn:hover {
+      background: rgba(36, 16, 16, 0.95);
+      border-color: rgba(255, 225, 215, 0.8);
+      color: #ffffff;
+    }
+
+    .panel-chassis:has(.game-over-overlay.active) .help-btn {
+      display: none;
+    }
+    
+    .file-modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      backdrop-filter: blur(2px);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .file-modal-backdrop.active {
+      display: flex;
+    }
+
+    .re-file-doc {
+      position: relative;
+      width: 100%;
+      max-width: 580px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background:
+        radial-gradient(circle at center, rgba(246, 234, 206, 0.96) 56%, rgba(212, 186, 138, 0.94) 86%, rgba(152, 118, 72, 0.96) 100%);
+      border: 1px solid #8c6d43;
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.9),
+        inset 0 0 36px rgba(110, 78, 38, 0.35);
+      color: #241c14;
+      padding: 26px 28px 22px;
+      font-family: "Courier New", Courier, monospace;
+      line-height: 1.55;
+    }
+
+    .re-file-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1px solid rgba(92, 68, 38, 0.45);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+
+    .re-file-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: #695031;
+      text-transform: uppercase;
+    }
+
+    .re-file-title {
+      margin: 4px 0 0;
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #1c150e;
+      text-transform: uppercase;
+    }
+
+    .re-file-stamp {
+      border: 1.5px solid #9e2424;
+      color: #9e2424;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      padding: 3px 7px;
+      transform: rotate(-3deg);
+      user-select: none;
+    }
+
+    .re-file-doc h3 {
+      margin: 14px 0 6px;
+      font-size: 0.88rem;
+      letter-spacing: 0.1em;
+      color: #4a351d;
+      text-transform: uppercase;
+    }
+
+    .re-file-doc p,
+    .re-file-doc li {
+      font-size: 0.86rem;
+      color: #241c14;
+      margin: 0 0 8px;
+    }
+
+    .re-file-doc ul {
+      margin: 0 0 10px;
+      padding-left: 18px;
+    }
+
+    .re-example-box {
+      background: rgba(120, 90, 48, 0.12);
+      border: 1px solid rgba(92, 68, 38, 0.28);
+      border-left: 3px solid #6e502a;
+      padding: 10px 14px;
+      margin: 10px 0 14px;
+      font-size: 0.84rem;
+    }
+
+    .re-example-digits {
+      color: #166534;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    .re-file-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-top: 1px solid rgba(92, 68, 38, 0.45);
+      padding-top: 12px;
+      margin-top: 14px;
+      font-size: 0.75rem;
+      color: #594328;
+    }
+
+    .re-close-btn {
+      background: #e6d3ad;
+      border: 1px solid #6e502a;
+      color: #1c150e;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      padding: 6px 16px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .re-close-btn:hover {
+      background: #dcc393;
+      border-color: #3d2b15;
+    }
+    /*
+    .re-file-doc {
+      position: relative;
+      width: 100%;
+      max-width: 580px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: linear-gradient(180deg, #231f1a 0%, #191612 100%);
+      border: 1px solid #6e5d44;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9), inset 0 0 40px rgba(0, 0, 0, 0.65);
+      color: #e6dcc8;
+      padding: 26px 28px 22px;
+      font-family: "Courier New", Courier, monospace;
+      line-height: 1.55;
+    }
+
+    .re-file-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1px solid #594b36;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+
+    .re-file-tag {
+      font-size: 0.8rem;
+      letter-spacing: 0.16em;
+      color: #b89f72;
+      text-transform: uppercase;
+    }
+
+    .re-file-title {
+      margin: 4px 0 0;
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #f4ead5;
+      text-transform: uppercase;
+    }
+
+    .re-file-stamp {
+      border: 1px solid #a83232;
+      color: #d64545;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      padding: 3px 7px;
+      transform: rotate(-3deg);
+      user-select: none;
+    }
+
+    .re-file-doc h3 {
+      margin: 14px 0 6px;
+      font-size: 0.88rem;
+      letter-spacing: 0.1em;
+      color: #d8be8a;
+      text-transform: uppercase;
+    }
+
+    .re-file-doc p,
+    .re-file-doc li {
+      font-size: 0.86rem;
+      color: #ddd2bc;
+      margin: 0 0 8px;
+    }
+
+    .re-file-doc ul {
+      margin: 0 0 10px;
+      padding-left: 18px;
+    }
+
+    .re-example-box {
+      background: rgba(12, 10, 8, 0.65);
+      border-left: 3px solid #8c734b;
+      padding: 10px 14px;
+      margin: 10px 0 14px;
+      font-size: 0.84rem;
+    }
+
+    .re-example-digits {
+      color: #63ff5b;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    .re-file-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid #594b36;
+      padding-top: 12px;
+      margin-top: 14px;
+      font-size: 0.75rem;
+      color: #9e8d70;
+    }
+
+    .re-close-btn {
+      background: #2b241b;
+      border: 1px solid #8c734b;
+      color: #f4ead5;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      padding: 6px 16px;
+      cursor: pointer;
+    }
+
+    .re-close-btn:hover {
+      background: #3d3326;
+      border-color: #d8be8a;
+    }
+    */
   </style>
 </head>
 <body>
-
+  <h1 class="game-title">RE0 Emergency Brake Puzzle</h1>
+  
   <div class="game-timer" id="timer">01'30"00</div>
 
   <div class="status-msg" id="statusMsg">ENTER 10 DIGITS EQUALING TARGET SUM</div>
   
   <div class="panel-chassis">
+    <button class="help-btn" id="helpBtn" type="button" onclick="openHelpFile()">[ ? ] MANUAL</button>
     <div class="start-overlay active" id="startOverlay">
       <button class="start-btn" id="startBtn" type="button" onclick="startGame()">START BRAKE SEQUENCE</button>
     </div>
@@ -690,7 +1005,7 @@
     <div class="panel-body">
       <div class="status-row">
         <div class="status-block">
-          <div class="plate-label">UNLOCKED</div>
+          <div class="plate-label">ACTIVATED</div>
           <div class="light-blue" id="unlockLight"></div>
         </div>
         <div class="status-block">
@@ -759,6 +1074,49 @@
     </a>
   </div>
 
+  <div class="file-modal-backdrop" id="helpModal" onclick="if (event.target === this) closeHelpFile()">
+    <div class="re-file-doc" role="dialog" aria-modal="true" aria-labelledby="fileTitle">
+      <div class="re-file-header">
+        <div>
+          <div class="re-file-tag">ECLIPTIC EXPRESS // MAINTENANCE FILE 04</div>
+          <h2 class="re-file-title" id="fileTitle">Emergency Brake Override Manual</h2>
+        </div>
+        <div class="re-file-stamp">UMBRELLA CORP.</div>
+      </div>
+
+      <p>
+        To engage the train's emergency brake system, you must input an override code before the
+        <strong>01'30"00</strong> countdown expires.
+      </p>
+
+      <h3>Operating Rules</h3>
+      <ul>
+        <li><strong>Target Sum:</strong> Look at the number on the right of the main display (for example, <code>00/60</code> means your target is <strong>60</strong>).</li>
+        <li><strong>Exactly 10 Digits:</strong> Press <strong>10 numbers</strong> using digits <strong>1 through 9</strong> (on-screen keypad or keyboard keys <code>1-9</code>).</li>
+        <li><strong>Must Fill All 10 Slots:</strong> You cannot stop early at 7 or 8 digits. The system checks your total only after the <strong>10th digit</strong> is entered.</li>
+        <li><strong>Wrong Total Resets Input:</strong> If your 10 digits do not equal the target, the slots clear automatically so you can try again.</li>
+      </ul>
+
+      <h3>Example Solution (Target: 60)</h3>
+      <div class="re-example-box">
+        <div>Display Target: <strong>00/60</strong></div>
+        <div>10-Digit Entry: <span class="re-example-digits">7 + 6 + 8 + 5 + 6 + 7 + 5 + 6 + 5 + 5</span></div>
+        <div>Total Sum: <strong>60</strong> across <strong>10 digits</strong> &rarr; <strong>BRAKE ENGAGED</strong></div>
+      </div>
+
+      <h3>Panel Modes</h3>
+      <ul>
+        <li><strong>Rear Panel (Show Sum):</strong> Displays your running total as you type (<code>42/60</code>).</li>
+        <li><strong>Front Cab (Hidden Sum):</strong> Cracked glass hides your running total (<code>/60</code>), requiring mental math - just like the RE0 game.</li>
+      </ul>
+
+      <div class="re-file-footer">
+        <span>TIP: START WITH REPEATED DIGITS (E.G. SIXES) AND ADJUST</span>
+        <button class="re-close-btn" type="button" onclick="closeHelpFile()">CLOSE FILE</button>
+      </div>
+    </div>
+  </div>
+  
   <script>
     const targets = [81, 45, 54, 62, 73, 38, 67, 50, 76, 49, 68];
     const INITIAL_CENTISECONDS = 90 * 100;
@@ -772,7 +1130,9 @@
     let winTimeoutId = null;
     let isLocked = false;
     let isStarted = false;
+    let isHelpOpen = false;
     
+    const helpModal = document.getElementById("helpModal");
     const slotsRow = document.getElementById("slotsRow");
     const ledsRow = document.getElementById("ledsRow");
     const keypad = document.getElementById("keypad");
@@ -899,7 +1259,7 @@
         } else {
           statusLight.className = "light-red error";
           statusMsg.style.color = "#ff3b3b";
-          statusMsg.textContent = `INCORRECT CODE (${total}/${targetNumber}) — RESETTING...`;
+          statusMsg.textContent = `INCORRECT CODE (${total}/${targetNumber}) \u2014 RESETTING...`;
           setTimeout(() => {
             if (!isGameOver && !isWin) {
               resetPanel();
@@ -987,8 +1347,22 @@
       timerEl.classList.toggle("critical", totalCentiseconds <= 1000);
     }
 
+    function openHelpFile() {
+      isHelpOpen = true;
+      helpModal.classList.add("active");
+    }
+
+    function closeHelpFile() {
+      isHelpOpen = false;
+      helpModal.classList.remove("active");
+    }
+    
     document.addEventListener("keydown", (e) => {
-      if (!isStarted || isGameOver || isWin) return;
+      if (e.key === "Escape" && isHelpOpen) {
+        closeHelpFile();
+        return;
+      }
+      if (!isStarted || isHelpOpen || isGameOver || isWin) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key >= "1" && e.key <= "9") {
         const btn = document.querySelector(`.key-btn[data-num="${e.key}"]`);
@@ -1002,7 +1376,7 @@
 
     renderTimer();
     setInterval(() => {
-      if (!isStarted || isGameOver || isWin || (isLocked && statusLight.classList.contains("success"))) return;
+      if (!isStarted || isHelpOpen || isGameOver || isWin || (isLocked && statusLight.classList.contains("success"))) return;
       if (totalCentiseconds > 1) {
         totalCentiseconds -= 1;
         renderTimer();
