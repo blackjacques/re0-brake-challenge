@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>RE0 Emergency Brake Puzzle</title>
   <style>
     :root {
@@ -21,19 +21,35 @@
       user-select: none;
     }
 
-    body {
+    html, body {
       margin: 0;
-      min-height: 100vh;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
       background: radial-gradient(circle at center, #1b1e1f 0%, #090a0a 100%);
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
       font-family: "Courier New", Courier, monospace;
       color: #ccc;
-      padding: 20px;
     }
 
+    #game-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transform-origin: center center;
+      flex-shrink: 0;
+      padding: 12px;
+    }
+
+    /* removes iOS Safari's 300ms tap delay so keypad presses feel snappy */
+    button {
+      touch-action: manipulation;
+    }
+    
     /* Main Heading */
     .game-title {
       margin: 0 0 14px 0;
@@ -854,224 +870,159 @@
       background: #dcc393;
       border-color: #3d2b15;
     }
-    /*
-    .re-file-doc {
-      position: relative;
-      width: 100%;
-      max-width: 580px;
-      max-height: 88vh;
-      overflow-y: auto;
-      background: linear-gradient(180deg, #231f1a 0%, #191612 100%);
-      border: 1px solid #6e5d44;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9), inset 0 0 40px rgba(0, 0, 0, 0.65);
-      color: #e6dcc8;
-      padding: 26px 28px 22px;
-      font-family: "Courier New", Courier, monospace;
-      line-height: 1.55;
+ 
+    @media (orientation: landscape) and (max-height: 500px) {
+      #game-stage {
+        padding: 4px 12px;
+        display: grid;
+        grid-template-columns: auto auto;
+        justify-items: center;
+        align-items: center;
+        column-gap: 24px;
+        row-gap: 4px;
+      }
+    
+      /* Row 1: Title & Timer side-by-side */
+      .game-title {
+        grid-column: 1;
+        grid-row: 1;
+        font-size: 16px !important;
+        margin: 0 !important;
+      }
+    
+      .game-timer {
+        grid-column: 2;
+        grid-row: 1;
+        font-size: 20px !important;
+        margin: 0 !important;
+      }
+    
+      /* Row 2: Full-width brake console */
+      .panel-chassis {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        margin: 0 !important;
+      }
+    
+      /* Row 3: Full-width control buttons */
+      .controls-bar {
+        grid-column: 1 / -1;
+        grid-row: 3;
+        margin-top: 2px !important;
+      }
+    
+      /* Hide redundant instruction line & bottom promo card in tight landscape height */
+      .status-msg,
+      .rg-promo-banner {
+        display: none !important;
+      }
     }
-
-    .re-file-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      border-bottom: 1px solid #594b36;
-      padding-bottom: 10px;
-      margin-bottom: 14px;
-    }
-
-    .re-file-tag {
-      font-size: 0.8rem;
-      letter-spacing: 0.16em;
-      color: #b89f72;
-      text-transform: uppercase;
-    }
-
-    .re-file-title {
-      margin: 4px 0 0;
-      font-size: 1.2rem;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      color: #f4ead5;
-      text-transform: uppercase;
-    }
-
-    .re-file-stamp {
-      border: 1px solid #a83232;
-      color: #d64545;
-      font-size: 0.68rem;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      padding: 3px 7px;
-      transform: rotate(-3deg);
-      user-select: none;
-    }
-
-    .re-file-doc h3 {
-      margin: 14px 0 6px;
-      font-size: 0.88rem;
-      letter-spacing: 0.1em;
-      color: #d8be8a;
-      text-transform: uppercase;
-    }
-
-    .re-file-doc p,
-    .re-file-doc li {
-      font-size: 0.86rem;
-      color: #ddd2bc;
-      margin: 0 0 8px;
-    }
-
-    .re-file-doc ul {
-      margin: 0 0 10px;
-      padding-left: 18px;
-    }
-
-    .re-example-box {
-      background: rgba(12, 10, 8, 0.65);
-      border-left: 3px solid #8c734b;
-      padding: 10px 14px;
-      margin: 10px 0 14px;
-      font-size: 0.84rem;
-    }
-
-    .re-example-digits {
-      color: #63ff5b;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-    }
-
-    .re-file-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-top: 1px solid #594b36;
-      padding-top: 12px;
-      margin-top: 14px;
-      font-size: 0.75rem;
-      color: #9e8d70;
-    }
-
-    .re-close-btn {
-      background: #2b241b;
-      border: 1px solid #8c734b;
-      color: #f4ead5;
-      font-family: inherit;
-      font-size: 0.8rem;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      padding: 6px 16px;
-      cursor: pointer;
-    }
-
-    .re-close-btn:hover {
-      background: #3d3326;
-      border-color: #d8be8a;
-    }
-    */
   </style>
 </head>
 <body>
-  <h1 class="game-title">RE0 Emergency Brake Puzzle</h1>
+  <div id="game-stage">
+    <h1 class="game-title">RE0 Emergency Brake Puzzle</h1>
+    
+    <div class="game-timer" id="timer">01'30"00</div>
   
-  <div class="game-timer" id="timer">01'30"00</div>
-
-  <div class="status-msg" id="statusMsg">ENTER 10 DIGITS EQUALING TARGET SUM</div>
-  
-  <div class="panel-chassis">
-    <button class="help-btn" id="helpBtn" type="button" onclick="openHelpFile()">[ ? ] MANUAL</button>
-    <div class="start-overlay active" id="startOverlay">
-      <button class="start-btn" id="startBtn" type="button" onclick="startGame()">START BRAKE SEQUENCE</button>
-    </div>
-    <div class="game-over-overlay" id="gameOverOverlay" role="alert" aria-live="assertive">
-      <div class="game-over-title" id="overlayTitle">GAME OVER</div>
-      <div class="game-over-sub" id="overlaySub">BRAKE FAILURE IMMINENT \u2014 TRAIN DERAILMENT UNAVOIDABLE</div>
-      <button class="retry-btn" id="overlayBtn" type="button" onclick="restartChallenge()">RETRY BRAKE SEQUENCE</button>
-    </div>
-
-    <div class="top-trim">
-      <div class="vent-slits">
-        <span></span>
-        <span></span>
-        <span></span>
-        <span></span>
+    <div class="status-msg" id="statusMsg">ENTER 10 DIGITS EQUALING TARGET SUM</div>
+    
+    <div class="panel-chassis">
+      <button class="help-btn" id="helpBtn" type="button" onclick="openHelpFile()">[ ? ] MANUAL</button>
+      <div class="start-overlay active" id="startOverlay">
+        <button class="start-btn" id="startBtn" type="button" onclick="startGame()">START BRAKE SEQUENCE</button>
       </div>
-    </div>
-
-    <div class="screw tl"></div>
-    <div class="screw tr"></div>
-    <div class="screw bl"></div>
-    <div class="screw br"></div>
-
-    <div class="panel-body">
-      <div class="status-row">
-        <div class="status-block">
-          <div class="plate-label">ACTIVATED</div>
-          <div class="light-blue" id="unlockLight"></div>
-        </div>
-        <div class="status-block">
-          <div class="plate-label">BRAKE LOCK</div>
-          <div class="light-red" id="statusLight"></div>
-        </div>
-        <div class="status-block">
-          <div class="plate-label">CARD AUTH</div>
-          <div class="metal-badge"></div>
+      <div class="game-over-overlay" id="gameOverOverlay" role="alert" aria-live="assertive">
+        <div class="game-over-title" id="overlayTitle">GAME OVER</div>
+        <div class="game-over-sub" id="overlaySub">BRAKE FAILURE IMMINENT \u2014 TRAIN DERAILMENT UNAVOIDABLE</div>
+        <button class="retry-btn" id="overlayBtn" type="button" onclick="restartChallenge()">RETRY BRAKE SEQUENCE</button>
+      </div>
+  
+      <div class="top-trim">
+        <div class="vent-slits">
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
         </div>
       </div>
-
-      <div class="control-bay">
-        <div class="left-console">
-          <div class="display-unit">
-            <div class="speaker">
-              <span></span>
-              <span></span>
-              <span></span>
-              <span></span>
-              <span></span>
-            </div>
-            <div class="led-screen">
-              <div class="led-text" id="mainDisplay">00/81</div>
-              <svg class="crack-overlay" id="crackSvg" viewBox="0 0 300 80" preserveAspectRatio="none">
-                <polyline points="20,5 75,38 140,22 210,56 285,15" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" />
-                <polyline points="75,38 112,74 168,45" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="1.2" />
-                <polyline points="210,56 245,76" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1.1" />
-              </svg>
-            </div>
+  
+      <div class="screw tl"></div>
+      <div class="screw tr"></div>
+      <div class="screw bl"></div>
+      <div class="screw br"></div>
+  
+      <div class="panel-body">
+        <div class="status-row">
+          <div class="status-block">
+            <div class="plate-label">ACTIVATED</div>
+            <div class="light-blue" id="unlockLight"></div>
           </div>
-
-          <div class="progress-module">
-            <div class="slots-row" id="slotsRow"></div>
-            <div class="leds-row" id="ledsRow"></div>
+          <div class="status-block">
+            <div class="plate-label">BRAKE LOCK</div>
+            <div class="light-red" id="statusLight"></div>
+          </div>
+          <div class="status-block">
+            <div class="plate-label">CARD AUTH</div>
+            <div class="metal-badge"></div>
           </div>
         </div>
-
-        <div class="keypad" id="keypad"></div>
-
-        <div class="card-slot" title="Magnetic Card Slot"></div>
+  
+        <div class="control-bay">
+          <div class="left-console">
+            <div class="display-unit">
+              <div class="speaker">
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+              </div>
+              <div class="led-screen">
+                <div class="led-text" id="mainDisplay">00/81</div>
+                <svg class="crack-overlay" id="crackSvg" viewBox="0 0 300 80" preserveAspectRatio="none">
+                  <polyline points="20,5 75,38 140,22 210,56 285,15" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" />
+                  <polyline points="75,38 112,74 168,45" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="1.2" />
+                  <polyline points="210,56 245,76" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1.1" />
+                </svg>
+              </div>
+            </div>
+  
+            <div class="progress-module">
+              <div class="slots-row" id="slotsRow"></div>
+              <div class="leds-row" id="ledsRow"></div>
+            </div>
+          </div>
+  
+          <div class="keypad" id="keypad"></div>
+  
+          <div class="card-slot" title="Magnetic Card Slot"></div>
+        </div>
       </div>
     </div>
-  </div>
-
-  <div class="controls-bar">
-    <button class="ctrl-btn" id="resetBtn" type="button" onclick="resetPanel()">RESET INPUT</button>
-    <button class="ctrl-btn" id="targetBtn" type="button" onclick="newTarget()">NEW TARGET NUMBER</button>
-    <button class="ctrl-btn" id="modeBtn" type="button" onclick="toggleMode()">MODE: REAR PANEL (SHOW SUM)</button>
-  </div>
-
-
-  <div class="rg-promo-banner">
-    <div class="rg-promo-text">
-      <span class="rg-promo-eyebrow">Built by Rob Gravelle Software</span>
-      Making podcasts, gaming videos, or voiceovers? Prep &amp; normalize audio in bulk with
-      <strong>Batch Video-to-Podcast Audio Prep</strong> (Windows &amp; macOS).
+  
+    <div class="controls-bar">
+      <button class="ctrl-btn" id="resetBtn" type="button" onclick="resetPanel()">RESET INPUT</button>
+      <button class="ctrl-btn" id="targetBtn" type="button" onclick="newTarget()">NEW TARGET NUMBER</button>
+      <button class="ctrl-btn" id="modeBtn" type="button" onclick="toggleMode()">MODE: REAR PANEL (SHOW SUM)</button>
     </div>
-    <a
-      class="rg-promo-btn"
-      href="https://payhip.com/RobGravelleSoftware"
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      View Software &rarr;
-    </a>
+  
+  
+    <div class="rg-promo-banner">
+      <div class="rg-promo-text">
+        <span class="rg-promo-eyebrow">Built by Rob Gravelle Software</span>
+        Making podcasts, gaming videos, or voiceovers? Prep &amp; normalize audio in bulk with
+        <strong>Batch Video-to-Podcast Audio Prep</strong> (Windows &amp; macOS).
+      </div>
+      <a
+        class="rg-promo-btn"
+        href="https://payhip.com/RobGravelleSoftware"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        View Software &rarr;
+      </a>
+    </div>
   </div>
 
   <div class="file-modal-backdrop" id="helpModal" onclick="if (event.target === this) closeHelpFile()">
@@ -1148,6 +1099,27 @@
     const overlayBtn = document.getElementById("overlayBtn");
     const unlockLight = document.getElementById("unlockLight");
     const startOverlay = document.getElementById("startOverlay");
+    
+    function fitGameToViewport() {
+      const stage = document.getElementById("game-stage");
+      if (!stage) return;
+
+      stage.style.transform = "scale(1)";
+      const naturalW = stage.scrollWidth || 900;
+      const naturalH = stage.scrollHeight || 700;
+
+      const pad = 12;
+      const scaleX = (window.innerWidth - pad) / naturalW;
+      const scaleY = (window.innerHeight - pad) / naturalH;
+      const scale = Math.min(1, scaleX, scaleY);
+
+      stage.style.transform = `scale(${scale})`;
+    }
+
+    window.addEventListener("resize", fitGameToViewport);
+    window.addEventListener("orientationchange", () => setTimeout(fitGameToViewport, 120));
+    window.addEventListener("DOMContentLoaded", fitGameToViewport);
+    fitGameToViewport();
     
     function initIndicators() {
       slotsRow.innerHTML = "";
