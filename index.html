@@ -1004,7 +1004,7 @@
     <div class="controls-bar">
       <button class="ctrl-btn" id="resetBtn" type="button" onclick="resetPanel()">RESET INPUT</button>
       <button class="ctrl-btn" id="targetBtn" type="button" onclick="newTarget()">NEW TARGET NUMBER</button>
-      <button class="ctrl-btn" id="modeBtn" type="button" onclick="toggleMode()">MODE: REAR PANEL (SHOW SUM)</button>
+      <button class="ctrl-btn" id="modeBtn" type="button" onclick="toggleMode()">HIDE SUM (HARD)</button>
     </div>
   
   
@@ -1057,8 +1057,8 @@
 
       <h3>Panel Modes</h3>
       <ul>
-        <li><strong>Rear Panel (Show Sum):</strong> Displays your running total as you type (<code>42/60</code>).</li>
-        <li><strong>Front Cab (Hidden Sum):</strong> Cracked glass hides your running total (<code>/60</code>), requiring mental math - just like the RE0 game.</li>
+        <li><strong>SHOW SUM (EASY):</strong> Displays your running total as you type (<code>42/60</code>).</li>
+        <li><strong>HIDE SUM (HARD):</strong> Cracked glass hides your running total (<code>/60</code>), requiring mental math - just like the RE0 game.</li>
       </ul>
 
       <div class="re-file-footer">
@@ -1071,7 +1071,7 @@
   <script>
     const targets = [81, 45, 54, 62, 73, 38, 67, 50, 76, 49, 68];
     const INITIAL_CENTISECONDS = 90 * 100;
-
+    
     let targetNumber = 81;
     let currentEntries = [];
     let hideRunningTotal = false;
@@ -1285,10 +1285,10 @@
       hideRunningTotal = !hideRunningTotal;
       if (hideRunningTotal) {
         crackSvg.classList.add("visible");
-        modeBtn.textContent = "MODE: FRONT CAB (HIDDEN SUM)";
+        modeBtn.textContent = "SHOW SUM (EASY)";
       } else {
         crackSvg.classList.remove("visible");
-        modeBtn.textContent = "MODE: REAR PANEL (SHOW SUM)";
+        modeBtn.textContent = "HIDE SUM (HARD)";
       }
       updateDisplay();
     }
