@@ -1167,7 +1167,7 @@
       if (!isStarted) {
         mainDisplay.textContent = "--/--";
       } else if (hideRunningTotal && !isLocked && !isGameOver) {
-        mainDisplay.textContent = `/${formattedTarget}`;
+        mainDisplay.innerHTML = `<span style="visibility: hidden;">00</span>/${formattedTarget}`;
       } else {
         mainDisplay.textContent = `${formattedSum}/${formattedTarget}`;
       }
